@@ -256,6 +256,18 @@ def _build_direction(song_brief):
     }
 
 
+SONG_STARTERS = {
+    "Start with a feeling": "I miss who I was with someone, even though I don't want the relationship back.",
+    "Start with a scene": "I'm sitting in a parked car outside a friend's house, rehearsing what I need to say.",
+    "Start with a title": 'The title is "Leave the Light On." I want it to feel hopeful and a little uneasy.',
+}
+
+
+def _fill_song_starter(idea):
+    if not st.session_state.song_brief.strip():
+        st.session_state.song_brief = idea
+
+
 def render_ai_workspace():
     # main ghost page, keeping it simple like gemini
     st.markdown(
@@ -286,6 +298,11 @@ def render_ai_workspace():
             key="song_brief",
             label_visibility="collapsed",
         )
+
+        if not song_brief.strip() and not st.session_state.writing_direction:
+            starter_columns = st.columns(len(SONG_STARTERS))
+            for column, (label, idea) in zip(starter_columns, SONG_STARTERS.items()):
+                column.button(label, on_click=_fill_song_starter, args=(idea,), use_container_width=True)
 
         action_column, _ = st.columns([1, 1.4])
         with action_column:

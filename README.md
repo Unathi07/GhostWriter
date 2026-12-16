@@ -30,6 +30,13 @@ SQLAlchemy over SQLite locally and Postgres in production.
 - Save and reload song drafts, including the brainstorming conversation
 - Download the song draft as a text file
 
+## Try your first song
+
+In **Ghost**, write a short brief or pick a starter based on a feeling, a scene,
+or a title. Edit the idea in the prompt box, then select **Ask Ghost** to get a
+writing direction. You can add chords later or jot down lines in **Lyrics**.
+Give the song a title and select **Save draft** to come back to it.
+
 ## The Workspaces
 
 **Brainstorm** - a conversation that already knows the idea, key, and progression.
@@ -56,10 +63,23 @@ the piano. music21 detects the key and suggests what fits next.
 
 ## Run Locally
 
-From the project root:
+Run these commands from the project root. You can try the writing-direction
+template, chord tools, and drafts before setting up a Gemini key.
+
+**Windows (PowerShell)**
 
 ```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+**macOS or Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
 ```
 
 Streamlit will print a local URL, usually:
