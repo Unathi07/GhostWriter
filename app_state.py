@@ -25,6 +25,10 @@ def initialize_session_state():
         if key not in st.session_state:
             st.session_state[key] = value
 
+    # Keep draft text when its widget is absent in another workspace.
+    for key in ("song_brief", "song_notes"):
+        st.session_state[key] = st.session_state[key]
+
 
 def get_detected_key():
     # no point checking the key if there are no chords yet

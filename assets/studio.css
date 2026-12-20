@@ -1,0 +1,230 @@
+:root {
+    --gw-ink: #241e33;
+    --gw-muted: #5e546d;
+    --gw-border: #ded7e7;
+    --gw-paper: #fffdfb;
+    --gw-lavender: #eee8f9;
+    --gw-accent: #6547ab;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1120px;
+    padding-top: clamp(3rem, 6vw, 5.1rem);
+    padding-bottom: 4rem;
+}
+
+[data-testid="stSidebar"] {
+    border-inline-end: 1px solid var(--gw-border);
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 0.24rem;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    width: 100%;
+    min-height: 2.65rem;
+    margin: 0;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.65rem;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: #e9e1f4;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: #e4d9f5;
+    color: #44277e;
+    font-weight: 650;
+}
+
+.gw-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0 0.95rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--gw-border);
+}
+
+.gw-logo-mark {
+    display: grid;
+    align-items: center;
+    flex: 0 0 2.45rem;
+}
+
+.gw-logo-mark svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gw-title,
+.gw-tagline,
+.gw-section-label,
+.gw-fact-label,
+.gw-fact-value {
+    margin: 0;
+}
+
+.gw-title {
+    font-family: Georgia, serif;
+    color: var(--gw-ink);
+    font-size: 1.48rem;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+.gw-tagline {
+    margin-top: 0.22rem;
+    color: var(--gw-muted);
+    font-size: 0.73rem;
+}
+
+.gw-heading {
+    padding: 0.35rem 0 1rem;
+}
+
+.gw-heading--hero {
+    padding: clamp(1.65rem, 5vw, 3.2rem);
+    border: 1px solid #dfd5ee;
+    border-radius: 1.4rem;
+    background:
+        radial-gradient(ellipse at 100% 10%, #d7c8f3 0%, transparent 68%),
+        linear-gradient(108deg, #fcf7f1, #f0e9fb 78%);
+}
+
+.gw-heading h1 {
+    margin: 0;
+    padding: 0;
+    color: var(--gw-ink);
+    font-family: Georgia, serif;
+    font-size: clamp(2.3rem, 5vw, 3.8rem);
+    font-weight: normal;
+    letter-spacing: -0.06em;
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.gw-heading--hero h1 {
+    font-size: clamp(2.65rem, 6vw, 4.6rem);
+}
+
+.gw-heading p {
+    max-width: 48ch;
+    margin: 0.7rem 0 0;
+    color: var(--gw-muted);
+    line-height: 1.55;
+}
+
+.gw-section-label,
+.gw-fact-label {
+    color: var(--gw-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.st-key-idea_composer,
+.st-key-direction_card,
+.st-key-chord_builder,
+.st-key-chord_progression {
+    background: var(--gw-paper);
+}
+
+.gw-card {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--gw-border);
+    border-radius: 0.85rem;
+    background: var(--gw-paper);
+}
+
+.gw-fact + .gw-fact {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--gw-border);
+}
+
+.gw-fact-value {
+    margin-top: 0.18rem;
+    color: var(--gw-ink);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.gw-fact-value.is-empty {
+    color: var(--gw-muted);
+}
+
+.gw-empty {
+    padding: 1.05rem 1.15rem;
+    border: 1px dashed #bdadd7;
+    border-radius: 0.85rem;
+    background: var(--gw-lavender);
+    color: var(--gw-muted);
+}
+
+.st-key-song_brief textarea,
+.st-key-song_notes textarea {
+    background: var(--gw-paper);
+    font-size: 1rem;
+    line-height: 1.65;
+    padding: 0.9rem 1rem;
+}
+
+.st-key-song_notes textarea {
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+}
+
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button {
+    min-height: 2.6rem;
+    white-space: normal;
+}
+
+[data-testid="stChatMessage"] {
+    border-radius: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.gw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.gw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--gw-border);
+    border-radius: 0.65rem;
+    background: var(--gw-paper);
+    line-height: 1.45;
+    color: var(--gw-ink);
+}
+
+.gw-chip-index {
+    color: var(--gw-accent);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-inline: 1rem;
+    }
+
+    .gw-heading--hero {
+        border-radius: 1rem;
+    }
+}

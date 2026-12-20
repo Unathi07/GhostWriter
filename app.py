@@ -17,7 +17,7 @@ st.set_page_config(
     page_title="GhostWriter",
     page_icon=str(ICON_PATH),
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 apply_theme()

@@ -1,5 +1,3 @@
-from html import escape
-
 import streamlit as st
 from openai import APIStatusError, OpenAIError, RateLimitError
 
@@ -25,6 +23,7 @@ from ui_components import (
     show_fact_card,
     show_progression_chords,
     show_section_label,
+    show_workspace_heading,
 )
 from writing_utils import build_writing_direction
 
@@ -68,6 +67,7 @@ def render_sidebar():
         if st.session_state.get("workspace") == "AI":
             st.session_state.workspace = "Ghost"
 
+        show_section_label("Workspace")
         workspace = st.radio(
             "Workspace",
             ("Ghost", "Brainstorm", "Lyrics", "Chords"),
@@ -77,29 +77,12 @@ def render_sidebar():
 
         _apply_pending_song_action()
 
-        if st.session_state.progression:
-            context_body = escape(get_progression_text())
-            context_caption = "Key: " + escape(get_key_text())
-        else:
-            context_body = "No chords yet"
-            context_caption = "Start in Ghost or open Chords."
-
-        # cleaning the text first because this card uses html
-        st.markdown(
-            f"""
-            <div class="gw-sidebar-context">
-                <p class="gw-mini-label">Current song</p>
-                <p class="gw-sidebar-song">{context_body}</p>
-                <p class="gw-sidebar-note">{context_caption}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
+        st.divider()
+        show_section_label("Current draft")
         st.text_input("Song title", key="song_title")
 
         save_label = "Update draft" if st.session_state.current_song_id else "Save draft"
-        if st.button(save_label, key="save_current_song", use_container_width=True):
+        if st.button(save_label, key="save_current_song", type="primary", width="stretch"):
             _save_current_song(st.session_state.current_song_id)
             st.success("Draft saved.")
 
@@ -107,6 +90,7 @@ def render_sidebar():
             _save_current_song()
             st.success("Saved as a new draft.")
 
+        st.divider()
         saved_songs = list_songs()
         if saved_songs:
             song_options = {
@@ -131,7 +115,8 @@ def render_sidebar():
                     st.session_state.pending_start_new_song = True
                     st.rerun()
         else:
-            st.caption("No saved drafts yet.")
+            show_section_label("Saved drafts")
+            st.caption("Your saved songs will appear here.")
 
     return workspace
 
@@ -140,46 +125,43 @@ def render_direction():
     if not st.session_state.writing_direction:
         return
 
-    show_section_label("Writing direction")
+    with st.container(border=True, key="direction_card"):
+        st.subheader("Writing direction")
 
-    if st.session_state.get("writing_direction_note"):
-        st.caption(st.session_state.writing_direction_note)
-    elif st.session_state.get("direction_source"):
-        # a reloaded draft has no note, so fall back to the stored source
-        source_labels = {"gemini": "Written by Gemini.", "template": "Written by the built-in template."}
-        st.caption(source_labels.get(st.session_state.direction_source, ""))
+        note = st.session_state.get("writing_direction_note")
+        source = st.session_state.get("direction_source")
+        source_labels = {
+            "gemini": "Written by Gemini.",
+            "template": "Written by the built-in template.",
+        }
+        source_caption = note or source_labels.get(source)
+        if source_caption:
+            st.caption(source_caption)
 
-    # showing what the ai/template used so I can remember the context
-    if st.session_state.writing_direction_context:
-        context_columns = st.columns(3)
-        for column, (label, value) in zip(
-            context_columns,
-            st.session_state.writing_direction_context.items(),
-        ):
-            with column:
-                st.caption(label)
-                st.write(value)
+        direction = st.session_state.writing_direction
+        if isinstance(direction, dict):
+            for section, content in direction.items():
+                st.markdown(f"**{section}**")
+                if isinstance(content, list):
+                    st.markdown("\n".join(f"- {item}" for item in content))
+                else:
+                    st.write(content)
+        else:
+            st.markdown(direction)
 
-    direction = st.session_state.writing_direction
+        context = st.session_state.writing_direction_context
+        if context:
+            with st.expander("Writing context"):
+                show_fact_card(
+                    [(label, value, bool(value)) for label, value in context.items()]
+                )
 
-    # template gives sections, the model gives markdown
-    if isinstance(direction, dict):
-        for section, content in direction.items():
-            st.markdown(f"**{section}**")
-            if isinstance(content, list):
-                for item in content:
-                    st.write("- " + item)
-            else:
-                st.write(content)
-    else:
-        st.markdown(direction)
-
-    if st.button("Clear direction", key="clear_writing_direction"):
-        st.session_state.writing_direction = None
-        st.session_state.writing_direction_context = None
-        st.session_state.writing_direction_note = None
-        st.session_state.direction_source = None
-        st.rerun()
+        if st.button("Clear direction", key="clear_writing_direction", type="tertiary"):
+            st.session_state.writing_direction = None
+            st.session_state.writing_direction_context = None
+            st.session_state.writing_direction_note = None
+            st.session_state.direction_source = None
+            st.rerun()
 
 
 def _read_api_key():
@@ -257,51 +239,27 @@ def _build_direction(song_brief):
 
 
 def render_ai_workspace():
-    # main ghost page, keeping it simple like gemini
-    st.markdown(
-        """
-        <div class="gw-hero">
-            <div class="gw-ai-mark">Ghost</div>
-            <h1>What are we writing?</h1>
-            <p class="gw-hero-copy">
-                Drop a feeling, scene, title, or messy idea. Ghost can start there,
-                then use chords later when the song needs them.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    show_workspace_heading(
+        "What are we writing?",
+        "Start with a feeling, a line, or a scene. Ghost will help you find a direction for the song.",
+        hero=True,
     )
 
-    # prompt first, song context on the side
-    prompt_column, context_column = st.columns([2.3, 1])
+    prompt_column, context_column = st.columns([2, 1], gap="medium")
 
     with prompt_column:
-        song_brief = st.text_area(
-            "Ask Ghost",
-            placeholder=(
-                "Example: Write a late-night R&B song about missing someone but "
-                "pretending not to care..."
-            ),
-            height=130,
-            key="song_brief",
-            label_visibility="collapsed",
-        )
-
-        action_column, _ = st.columns([1, 1.4])
-        with action_column:
-            # this is the one action the whole page exists for
-            generate_clicked = st.button(
-                "Ask Ghost",
-                key="build_writing_direction",
-                type="primary",
-                use_container_width=True,
+        with st.container(border=True, key="idea_composer"):
+            song_brief = st.text_area(
+                "Song idea",
+                placeholder="A late-night R&B song about missing someone and trying to play it cool…",
+                height=150,
+                key="song_brief",
             )
-
-        if generate_clicked:
-            if not song_brief.strip():
-                st.warning("Add a song idea first.")
-            else:
-                _build_direction(song_brief.strip())
+            if st.button("Ask Ghost", key="build_writing_direction", type="primary"):
+                if not song_brief.strip():
+                    st.warning("Add a song idea first.")
+                else:
+                    _build_direction(song_brief.strip())
 
     with context_column:
         show_section_label("Song context")
@@ -312,33 +270,22 @@ def render_ai_workspace():
                 ("Key", get_key_text(), has_chords),
             ]
         )
-        st.caption("Used by Ghost when available.")
-
-    # a divider with nothing after it reads as a section that failed to load
-    if st.session_state.writing_direction:
-        st.divider()
 
     render_direction()
 
 
 def render_lyrics_workspace():
-    # notes page for lyrics and exporting
-    st.markdown(
-        """
-        <div class="gw-page-heading">
-            <h1>Lyrics notepad</h1>
-            <p>Keep hooks, verse fragments, and rough lines in one clean place.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    show_workspace_heading(
+        "Lyrics notepad",
+        "Write hooks, verse fragments, and rough lines as the song takes shape.",
     )
 
-    notes_column, export_column = st.columns([1.7, 1])
+    notes_column, export_column = st.columns([1.85, 1], gap="medium")
 
     with notes_column:
         st.text_area(
             "Song notes",
-            placeholder="Write lyric ideas, hooks, themes, or rough lines here...",
+            placeholder="Start with a hook or a line you want to keep…",
             height=360,
             key="song_notes",
         )
@@ -377,20 +324,14 @@ def render_lyrics_workspace():
 
 
 def render_chords_workspace():
-    # chords get their own tab so the ai page stays clean
-    st.markdown(
-        """
-        <div class="gw-page-heading">
-            <h1>Chord progression</h1>
-            <p>Build the harmonic idea only when the song needs it.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    show_workspace_heading(
+        "Chord progression",
+        "Build a progression from a key, try a preset, or choose each chord yourself.",
     )
 
-    builder_column, progression_column = st.columns([1.2, 1])
+    builder_column, progression_column = st.columns([1.15, 1], gap="medium")
 
-    with builder_column:
+    with builder_column, st.container(border=True, key="chord_builder"):
         # quick options first so I can start fast
         show_section_label("Quick start")
         starting_key = st.selectbox(
@@ -442,7 +383,7 @@ def render_chords_workspace():
                 height=300,
             )
 
-    with progression_column:
+    with progression_column, st.container(border=True, key="chord_progression"):
         show_section_label("Current progression")
         if st.session_state.progression:
             show_progression_chords(st.session_state.progression)
@@ -551,22 +492,13 @@ def _ghost_reply(question):
 
 
 def render_brainstorm_workspace():
-    # a conversation, where the Ghost tab gives a one-shot direction
-    st.markdown(
-        """
-        <div class="gw-page-heading">
-            <h1>Brainstorm with Ghost</h1>
-            <p>Talk the song through. Ghost knows your idea, key, and progression.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    show_workspace_heading(
+        "Brainstorm with Ghost",
+        "Explore your hook, story, or next verse with your current song in context.",
     )
 
     if not st.session_state.chat_messages:
-        show_empty_state(
-            "No conversation yet. Ask a question below, or start with one of these."
-        )
-
+        show_section_label("Conversation starters")
         starter_columns = st.columns(len(CHAT_STARTERS))
         for column, starter in zip(starter_columns, CHAT_STARTERS):
             with column:
