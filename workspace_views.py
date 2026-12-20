@@ -23,6 +23,7 @@ from ui_components import (
     show_fact_card,
     show_progression_chords,
     show_section_label,
+    show_studio_art,
     show_workspace_heading,
 )
 from writing_utils import build_writing_direction
@@ -59,66 +60,65 @@ def _apply_pending_song_action():
         start_new_song()
 
 
-def render_sidebar():
-    # my side menu for switching between the main tools
-    with st.sidebar:
-        show_brand_header()
+def render_header():
+    _apply_pending_song_action()
+    if st.session_state.get("workspace") == "AI":
+        st.session_state.workspace = "Ghost"
 
-        if st.session_state.get("workspace") == "AI":
-            st.session_state.workspace = "Ghost"
-
-        show_section_label("Workspace")
-        workspace = st.radio(
-            "Workspace",
-            ("Ghost", "Brainstorm", "Lyrics", "Chords"),
-            label_visibility="collapsed",
-            key="workspace",
-        )
-
-        _apply_pending_song_action()
-
-        st.divider()
-        show_section_label("Current draft")
-        st.text_input("Song title", key="song_title")
-
-        save_label = "Update draft" if st.session_state.current_song_id else "Save draft"
-        if st.button(save_label, key="save_current_song", type="primary", width="stretch"):
-            _save_current_song(st.session_state.current_song_id)
-            st.success("Draft saved.")
-
-        if st.button("Save as new", key="save_as_new_song", use_container_width=True):
-            _save_current_song()
-            st.success("Saved as a new draft.")
-
-        st.divider()
-        saved_songs = list_songs()
-        if saved_songs:
-            song_options = {
-                f"{song['title']} - {song['updated_at']}": song["id"]
-                for song in saved_songs
-            }
-            selected_saved_song = st.selectbox(
-                "Saved drafts",
-                tuple(song_options.keys()),
-                key="saved_song_selector",
+    with st.container(key="studio_header"):
+        brand, navigation, actions = st.columns([1, 2, 1], vertical_alignment="center")
+        with brand:
+            show_brand_header()
+        with navigation:
+            workspace = st.radio(
+                "Workspace",
+                ("Ghost", "Brainstorm", "Lyrics", "Chords"),
+                horizontal=True,
+                label_visibility="collapsed",
+                key="workspace",
             )
-
-            load_column, new_column = st.columns(2)
-            with load_column:
-                if st.button("Load", key="load_saved_song", use_container_width=True):
-                    st.session_state.pending_load_song_id = song_options[
-                        selected_saved_song
-                    ]
-                    st.rerun()
-            with new_column:
-                if st.button("New", key="start_new_song", use_container_width=True):
-                    st.session_state.pending_start_new_song = True
-                    st.rerun()
-        else:
-            show_section_label("Saved drafts")
-            st.caption("Your saved songs will appear here.")
+        with actions:
+            if st.button("Save draft", key="save_current_song", width="stretch"):
+                _save_current_song(st.session_state.current_song_id)
+                st.toast("Draft saved.")
+            if workspace != "Ghost":
+                with st.popover("Drafts", width="stretch"):
+                    render_drafts()
 
     return workspace
+
+
+def render_drafts():
+    with st.container(border=True, key="draft_library"):
+        st.subheader("Saved drafts")
+        st.text_input("Song title", key="song_title")
+
+        if st.session_state.current_song_id:
+            if st.button("Save as new", key="save_as_new_song", width="stretch"):
+                _save_current_song()
+                st.toast("Saved as a new draft.")
+
+        saved_songs = list_songs()
+        if saved_songs:
+            height = 240 if len(saved_songs) > 4 else "content"
+            with st.container(height=height, key="draft_list"):
+                for song in saved_songs:
+                    active = song["id"] == st.session_state.current_song_id
+                    if st.button(
+                        song["title"] or "Untitled song",
+                        key=f"load_draft_{song['id']}",
+                        type="secondary" if active else "tertiary",
+                        help=f"Load draft · Updated {song['updated_at']}",
+                        width="stretch",
+                    ):
+                        st.session_state.pending_load_song_id = song["id"]
+                        st.rerun()
+        else:
+            st.caption("Your saved songs will appear here.")
+
+        if st.button("New draft", key="start_new_song", width="stretch"):
+            st.session_state.pending_start_new_song = True
+            st.rerun()
 
 
 def render_direction():
@@ -239,39 +239,49 @@ def _build_direction(song_brief):
 
 
 def render_ai_workspace():
-    show_workspace_heading(
-        "What are we writing?",
-        "Start with a feeling, a line, or a scene. Ghost will help you find a direction for the song.",
-        hero=True,
-    )
-
-    prompt_column, context_column = st.columns([2, 1], gap="medium")
+    prompt_column, context_column = st.columns([2.08, 1], gap="medium")
 
     with prompt_column:
+        show_workspace_heading(
+            "Let’s write a song.",
+            "Start with a line, a feeling, or a scene.",
+            hero=True,
+        )
+
         with st.container(border=True, key="idea_composer"):
+            st.subheader("Song idea")
             song_brief = st.text_area(
                 "Song idea",
-                placeholder="A late-night R&B song about missing someone and trying to play it cool…",
-                height=150,
+                placeholder="I still leave the hallway light on.",
+                height=235,
                 key="song_brief",
+                label_visibility="collapsed",
             )
-            if st.button("Ask Ghost", key="build_writing_direction", type="primary"):
+            if st.button(
+                "Ask Ghost",
+                key="build_writing_direction",
+                type="primary",
+                icon=":material/arrow_forward:",
+            ):
                 if not song_brief.strip():
                     st.warning("Add a song idea first.")
                 else:
                     _build_direction(song_brief.strip())
 
-    with context_column:
-        show_section_label("Song context")
-        has_chords = bool(st.session_state.progression)
-        show_fact_card(
-            [
-                ("Progression", get_progression_text(), has_chords),
-                ("Key", get_key_text(), has_chords),
-            ]
-        )
+        render_direction()
 
-    render_direction()
+    with context_column:
+        show_studio_art()
+        with st.container(border=True, key="song_context"):
+            st.subheader("Song context")
+            show_fact_card([("Key", get_key_text(), bool(st.session_state.progression))])
+            show_section_label("Progression")
+            if st.session_state.progression:
+                show_progression_chords(st.session_state.progression, numbered=False)
+            else:
+                st.caption("Add chords in the Chords workspace.")
+
+        render_drafts()
 
 
 def render_lyrics_workspace():

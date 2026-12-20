@@ -1,16 +1,14 @@
 [theme]
 base = "light"
-primaryColor = "#6547ab"
-backgroundColor = "#f8f6f2"
-secondaryBackgroundColor = "#efedf6"
-textColor = "#241e33"
-borderColor = "#dcd5e7"
-linkColor = "#573792"
-baseRadius = "0.75rem"
-buttonRadius = "0.625rem"
-codeBackgroundColor = "#efedf6"
+primaryColor = "#ad1747"
+backgroundColor = "#f9f6ed"
+secondaryBackgroundColor = "#efeae0"
+textColor = "#191a16"
+borderColor = "#cbc5b7"
+linkColor = "#9e1643"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+codeBackgroundColor = "#efeae0"
 
-[theme.sidebar]
-backgroundColor = "#f0ecf7"
-secondaryBackgroundColor = "#faf8ff"
-borderColor = "#d9d1e8"
+[server]
+enableStaticServing = true

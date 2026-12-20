@@ -6,19 +6,24 @@ import streamlit as st
 from music_config import short_chord_label
 
 
-ICON_PATH = Path(__file__).parent / "assets" / "ghostwriter-mark-quaver.svg"
-USER_ICON_PATH = Path(__file__).parent / "assets" / "ghostwriter-user.svg"
+ASSETS = Path(__file__).parent / "assets"
+ICON_PATH = ASSETS / "ghostwriter-studio-mark.svg"
+USER_ICON_PATH = ASSETS / "ghostwriter-user.svg"
 
 
 def apply_theme():
-    st.html(Path(__file__).parent / "assets" / "studio.css")
+    st.html(ASSETS / "studio.css")
 
 
 def show_workspace_heading(title, description, *, hero=False):
     style = "gw-heading gw-heading--hero" if hero else "gw-heading"
+    title_html = escape(title)
+    if hero:
+        before, _, last_word = title.rpartition(" ")
+        title_html = f'{escape(before)} <span>{escape(last_word)}</span>'
     st.html(
         f'<div class="{style}">'
-        f'<h1>{escape(title)}</h1>'
+        f'<h1>{title_html}</h1>'
         f'<p>{escape(description)}</p>'
         '</div>'
     )
@@ -28,17 +33,22 @@ def show_brand_header():
     # small logo so the sidebar does not feel crowded
     icon_svg = ICON_PATH.read_text(encoding="utf-8")
 
-    st.html(
+    st.markdown(
         f"""
         <div class="gw-brand">
             <div class="gw-logo-mark">{icon_svg}</div>
             <div>
                 <p class="gw-title">GhostWriter</p>
-                <p class="gw-tagline">Songwriting studio</p>
             </div>
         </div>
         """,
+        unsafe_allow_html=True,
     )
+
+
+def show_studio_art():
+    with st.container(key="studio_art"):
+        st.image(ASSETS / "studio-vinyl.webp", width="stretch")
 
 
 def show_section_label(text):
@@ -74,14 +84,15 @@ def show_empty_state(message):
     )
 
 
-def show_progression_chords(progression):
+def show_progression_chords(progression, *, numbered=True):
     # chips wrap on their own, where fixed columns broke chord names mid-word
     chips = []
     for index, chord_name in enumerate(progression):
+        index_html = f'<span class="gw-chip-index">{index + 1}</span>' if numbered else ""
+        label = chord_name if numbered else short_chord_label(chord_name)
         chips.append(
-            '<span class="gw-chip">'
-            f'<span class="gw-chip-index">{index + 1}</span>'
-            f"{escape(chord_name)}</span>"
+            f'<span class="gw-chip" title="{escape(chord_name)}">'
+            f'{index_html}{escape(label)}</span>'
         )
 
     st.markdown(

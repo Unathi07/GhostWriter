@@ -8,23 +8,21 @@ from workspace_views import (
     render_brainstorm_workspace,
     render_chords_workspace,
     render_lyrics_workspace,
-    render_sidebar,
+    render_header,
 )
 
 
-# wide page so the side tabs have space
 st.set_page_config(
     page_title="GhostWriter",
     page_icon=str(ICON_PATH),
     layout="wide",
-    initial_sidebar_state="auto",
 )
 
 apply_theme()
 initialize_database()
 initialize_session_state()
 
-selected_workspace = render_sidebar()
+selected_workspace = render_header()
 
 if selected_workspace == "Ghost":
     render_ai_workspace()
